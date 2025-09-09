@@ -1,0 +1,38 @@
+jenkins:
+  systemMessage: "Jenkins configured automatically by JCasC."
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "admin"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+unclassified:
+  location:
+    url: "http://localhost:8080/"
+
+jobs:
+  - script: >
+      multibranchPipelineJob('starter-android-app') {
+        displayName('Starter Android App')
+        description('Builds all branches from the starter-android-app repository.')
+        branchSources {
+          git {
+            id('starter-android-app-git')
+            remote('https://github.com/lakiscreencloud2/starter-android-app.git')
+          }
+        }
+        factory {
+          workflowBranchProjectFactory {
+            scriptPath('Jenkinsfile')
+          }
+        }
+        orphanedItemStrategy {
+          discardOldItems {
+            numToKeep(5)
+          }
+        }
+      }
